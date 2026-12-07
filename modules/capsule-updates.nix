@@ -111,9 +111,13 @@ in
         # switch-to-configuration directly, however it is well-documented
         # that a user would need to self-manage their system profile's
         # generations if switching a system in that manner.
+        #
+        # The profile of deploy-rs is a wrapper directory around the system,
+        # so the profile path itself never equals /run/current-system. Its
+        # `init` is a link into the system, as each file of the wrapper is.
         lib.optionalString config.system.switch.enable ''
           if [[ -L /nix/var/nix/profiles/system ]]; then
-            latest_generation=$(readlink -f /nix/var/nix/profiles/system)
+            latest_generation=$(dirname "$(readlink -f /nix/var/nix/profiles/system/init)")
             current_system=$(readlink -f /run/current-system)
             if [[ $latest_generation == /nix/store* ]] && [[ $latest_generation != "$current_system" ]]; then
               echo "Skipping capsule update, current active system not persisted to /nix/var/nix/profiles/system"
